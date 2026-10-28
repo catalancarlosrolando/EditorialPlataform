@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('devices', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade')->unique();
             $table->string('uid', 50)->unique();
             $table->boolean('is_active')->default(true);
             $table->timestamp('last_seen_at')->nullable();

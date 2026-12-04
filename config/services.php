@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'emailit' => [
+        'key' => env('EMAILIT_API_KEY'),
+        'from' => env('MAIL_FROM_ADDRESS', 'hello@invitacion.me'),
+        'from_name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Microservicios API')),
+        'url' => env('EMAILIT_API_URL', 'https://api.emailit.com/v2/emails'),
+    ],
+
 ];

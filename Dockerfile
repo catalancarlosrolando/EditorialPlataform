@@ -16,7 +16,7 @@ RUN apt-get update \
     libcurl4-openssl-dev libsqlite3-dev sqlite3 \
     pkg-config tzdata \
     && docker-php-ext-install \
-    pdo pdo_mysql pdo_sqlite mbstring xml bcmath curl zip gd intl \
+    pdo pdo_mysql pdo_sqlite mbstring xml bcmath curl zip gd intl pcntl \
     && rm -rf /var/lib/apt/lists/* \
     && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
     && echo $TZ > /etc/timezone
@@ -34,7 +34,7 @@ RUN curl -sS https://getcomposer.org/installer | php -- \
 
 # Dependencias primero (mejor cache)
 COPY composer.json composer.lock* ./
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+RUN composer install --optimize-autoloader --no-interaction --no-scripts
 
 # Código de la app
 COPY . .
@@ -43,8 +43,8 @@ COPY . .
 RUN mkdir -p database storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache database
 
-#RUN chmod +x deploy.sh
+RUN chmod +x deploy.sh
 
-EXPOSE 8080
+EXPOSE 8080 8081
 
-#CMD ["./deploy.sh"]
+CMD ["./deploy.sh"]

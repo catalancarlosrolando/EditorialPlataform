@@ -113,7 +113,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>✉️ {{ config('app.name') }}</h1>
+            <h1>✉️ Plataforma Editorial</h1>
         </div>
 
         <div class="content">
@@ -122,7 +122,7 @@
             </div>
 
             <div class="message">
-                ¡Gracias por registrarte en <strong>{{ config('app.name') }}</strong>! Estamos emocionados de tenerte con nosotros.
+                <strong>¡Gracias por registrarte.</strong>!Estamos emocionados de tenerte con nosotros!.
             </div>
 
             <div class="message">

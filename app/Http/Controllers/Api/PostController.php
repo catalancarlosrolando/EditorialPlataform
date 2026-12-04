@@ -10,6 +10,7 @@ use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
 use App\Http\Requests\DeletePostRequest;
 use App\Http\Requests\SearchPostRequest;
+use App\Services\DeviceNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -345,6 +346,11 @@ class PostController extends Controller
             }
         }
 
+        $affectedChannelIds = collect();
+        if ($post->status === PostStatus::PUBLISHED) {
+            $affectedChannelIds = $post->channels()->pluck('channels.id');
+        }
+
         $post = DB::transaction(function () use ($request, $post, $user) {
             // Capturar snapshot antes de cambios
             $snapshotBefore = PostHistory::takeSnapshot($post);
@@ -436,6 +442,14 @@ class PostController extends Controller
         });
 
         $post->load(['channels:id,name,type', 'medias:id,name,type', 'attachments', 'user:id,name,first_name,last_name']);
+
+        if ($post->status === PostStatus::PUBLISHED) {
+            $affectedChannelIds = $affectedChannelIds->merge($post->channels->pluck('id'))->unique();
+        }
+
+        if ($affectedChannelIds->isNotEmpty()) {
+            DeviceNotificationService::notifyDevicesByChannels($affectedChannelIds, 'publication.updated');
+        }
 
         return response()->json([
             'status'  => 'success',
@@ -650,6 +664,9 @@ class PostController extends Controller
             ], 422);
         }
 
+        $wasPublished = $post->status === PostStatus::PUBLISHED;
+        $channelIds = $post->channels()->pluck('channels.id')->toArray();
+
         $oldStatus = $post->status->value;
 
         $post->update([
@@ -657,6 +674,10 @@ class PostController extends Controller
             'archived_by' => $user->id,
             'archived_at' => now(),
         ]);
+
+        if ($wasPublished && !empty($channelIds)) {
+            DeviceNotificationService::notifyDevicesByChannels($channelIds, 'publication.archived');
+        }
 
         PostHistory::record(
             postId: $post->id,

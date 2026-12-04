@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SyncDeviceChannelsRequest;
 use App\Models\Channel;
 use App\Models\Device;
+use App\Services\DeviceNotificationService;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -72,6 +73,8 @@ class DeviceChannelController extends Controller
 
         $device->channels()->syncWithoutDetaching($newIds);
 
+        DeviceNotificationService::notifyDevice($device, 'device.channels_updated');
+
         $channelNames = Channel::whereIn('id', $newIds)->pluck('name')->toArray();
 
         return response()->json([
@@ -106,6 +109,8 @@ class DeviceChannelController extends Controller
 
         $channelNames = Channel::whereIn('id', $toRevoke)->pluck('name')->toArray();
         $device->channels()->detach($toRevoke);
+
+        DeviceNotificationService::notifyDevice($device, 'device.channels_updated');
 
         return response()->json([
             'status' => 'success',

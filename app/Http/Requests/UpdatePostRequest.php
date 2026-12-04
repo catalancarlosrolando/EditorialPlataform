@@ -17,9 +17,12 @@ class UpdatePostRequest extends FormRequest
         $types = implode(',', PostType::values());
 
         return [
-            'name'              => 'sometimes|required|string|max:255',
-            'content'           => 'sometimes|required|string|max:10000',
-            'type'              => "sometimes|required|string|in:{$types}",
+            'name'                    => 'sometimes|required|string|max:255',
+            'content'                 => 'sometimes|required|array',
+            'content.text'            => 'required_with:content|string|max:10000',
+            'content.backgroundColor' => 'nullable|string|max:50',
+            'content.fontColor'       => 'nullable|string|max:50',
+            'type'                    => "sometimes|required|string|in:{$types}",
             'scheduled_at'      => 'nullable|date|after:now',
             'channel_ids'       => 'sometimes|required|array|min:1',
             'channel_ids.*'     => 'integer|exists:channels,id',
@@ -36,7 +39,9 @@ class UpdatePostRequest extends FormRequest
             'name.required'            => 'El título de la publicación es obligatorio.',
             'name.max'                 => 'El título no puede superar los 255 caracteres.',
             'content.required'         => 'El contenido de la publicación es obligatorio.',
-            'content.max'              => 'El contenido no puede superar los 10000 caracteres.',
+            'content.array'            => 'El contenido debe ser un objeto JSON válido.',
+            'content.text.required_with' => 'El texto del contenido es obligatorio.',
+            'content.text.max'         => 'El texto del contenido no puede superar los 10000 caracteres.',
             'type.required'            => 'El tipo de publicación es obligatorio.',
             'type.in'                  => 'El tipo de publicación no es válido.',
             'scheduled_at.date'        => 'La fecha de programación debe ser una fecha válida.',

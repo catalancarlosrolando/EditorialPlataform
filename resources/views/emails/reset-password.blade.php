@@ -100,7 +100,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>🔐 {{ config('app.name') }}</h1>
+            <h1>🔐 Plataforma Editoral</h1>
         </div>
 
         <div class="content">
@@ -109,7 +109,7 @@
             </div>
 
             <div class="message">
-                Recibimos una solicitud para restablecer la contraseña de tu cuenta en <strong>{{ config('app.name') }}</strong>.
+                Recibimos una solicitud para restablecer la contraseña de tu cuenta en <strong>Plataforma Editoral</strong>.
             </div>
 
             <div class="message">
@@ -118,6 +118,7 @@
 
             <div class="button-container">
                 <a href="{{ $resetUrl }}" class="reset-button">
+                
                     🔄 Restablecer mi Contraseña
                 </a>
             </div>

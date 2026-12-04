@@ -39,7 +39,7 @@ class ResetPasswordNotification extends Notification
      */
     public function toMail(object $notifiable): MailMessage
     {
-        $resetUrl = url(config('app.url')
+        $resetUrl = url(config('app.front_url')
             . '/reset-password?token='
             . $this->token
             . '&email='

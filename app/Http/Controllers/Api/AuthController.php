@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\User;
+use App\Services\EmailitService;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
@@ -18,6 +19,13 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    protected EmailitService $emailitService;
+
+    public function __construct(EmailitService $emailitService)
+    {
+        $this->emailitService = $emailitService;
+    }
+
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -347,28 +355,41 @@ class AuthController extends Controller
         ], 400);
     }
 
-      /**
-     * Verificar si el servidor de email está disponible
+    /**
+     * Verificar si el servicio de email está disponible
      */
     private function isMailServerAvailable(): bool
     {
-        $mailHost = config('mail.mailers.smtp.host');
-        $mailPort = config('mail.mailers.smtp.port');
+        $defaultMailer = config('mail.default');
 
-        if (!$mailHost || !$mailPort) {
+        // Si el mailer predeterminado es Emailit
+        if ($defaultMailer === 'emailit') {
+            return $this->emailitService->isAvailable();
+        }
+
+        // Si es SMTP, comprobar conexión al socket
+        if ($defaultMailer === 'smtp') {
+            $mailHost = config('mail.mailers.smtp.host');
+            $mailPort = config('mail.mailers.smtp.port');
+
+            if (!$mailHost || !$mailPort) {
+                return false;
+            }
+
+            // Intentar conectar con timeout de 2 segundos
+            $connection = @fsockopen($mailHost, $mailPort, $errno, $errstr, 2);
+
+            if ($connection) {
+                fclose($connection);
+                return true;
+            }
+
+            Log::info("Servidor de email SMTP no disponible: {$mailHost}:{$mailPort} - {$errstr}");
             return false;
         }
 
-        // Intentar conectar con timeout de 2 segundos
-        $connection = @fsockopen($mailHost, $mailPort, $errno, $errstr, 2);
-
-        if ($connection) {
-            fclose($connection);
-            return true;
-        }
-
-        Log::info("Servidor de email no disponible: {$mailHost}:{$mailPort} - {$errstr}");
-        return false;
+        // Otros drivers como log, array, etc.
+        return true;
     }
 
     /**
@@ -377,16 +398,24 @@ class AuthController extends Controller
     private function trySendEmail(callable $callback, string $errorContext): bool
     {
         if (!$this->isMailServerAvailable()) {
-            Log::warning("Email no enviado ({$errorContext}): Servidor de email no disponible");
+            Log::warning("Email no enviado ({$errorContext}): Servicio de email no disponible o no configurado");
             return false;
         }
 
         try {
             $callback();
             return true;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::warning("Error al enviar email ({$errorContext}): " . $e->getMessage());
             return false;
         }
+    }
+
+    /**
+     * Obtener instancia del servicio Emailit
+     */
+    public function getEmailitService(): EmailitService
+    {
+        return $this->emailitService;
     }
 }

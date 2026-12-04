@@ -27,7 +27,7 @@ Route::get('/ping', fn() => response()->json([
 Route::get('/landing', function () {
     return response()->json([
         'status' => 'success',
-        'message' => 'Bienvenido a Difexa',
+        'message' => 'Bienvenido a La Plataforma Editorial',
         'timestamp' => now()->toISOString(),
         'version' => '1.0.0'
     ]);

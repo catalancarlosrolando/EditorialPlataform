@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Plataforma'),
 
     /*
     |--------------------------------------------------------------------------
@@ -54,7 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://127.0.0.1'),
 
-    // 'frontend_url' removed
+    // 'frontend_url' 
+    'front_url' => env('APP_FRONTEND_URL', 'http://127.0.0.1'),
 
     /*
     |--------------------------------------------------------------------------

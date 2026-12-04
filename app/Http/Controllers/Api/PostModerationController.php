@@ -10,6 +10,7 @@ use App\Http\Requests\ModeratePostRequest;
 use App\Http\Requests\StopPostRequest;
 use App\Notifications\PostModeratedNotification;
 use App\Notifications\PostStoppedNotification;
+use App\Services\DeviceNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -140,6 +141,11 @@ class PostModerationController extends Controller
             comments: $request->input('comments'),
         ));
 
+        // Si fue publicada directamente (sin schedule), notificar a los dispositivos afectados
+        if ($newStatus === PostStatus::PUBLISHED) {
+            DeviceNotificationService::notifyDevicesByChannels($post->channels()->pluck('channels.id'), 'publication.published');
+        }
+
         $post->load(['channels:id,name,type', 'medias:id,name,type', 'attachments', 'user:id,name,first_name,last_name']);
 
         return response()->json([
@@ -241,10 +247,15 @@ class PostModerationController extends Controller
         }
 
         $reason = $request->input('reason');
+        $channelIds = $post->channels()->pluck('channels.id')->toArray();
 
         $post->update([
             'status' => PostStatus::DRAFT->value,
         ]);
+
+        if (!empty($channelIds)) {
+            DeviceNotificationService::notifyDevicesByChannels($channelIds, 'publication.stopped');
+        }
 
         PostHistory::record(
             postId: $post->id,

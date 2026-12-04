@@ -31,6 +31,7 @@ class Post extends Model
     ];
 
     protected $casts = [
+        'content' => 'array',
         'type' => PostType::class,
         'status' => PostStatus::class,
         'scheduled_at' => 'datetime',
